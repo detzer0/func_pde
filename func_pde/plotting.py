@@ -25,6 +25,18 @@ _STYLE = {
     "ps.fonttype": 42,
     "savefig.facecolor": "white",
 }
+_CONVERGENCE_STYLE = {
+    **_STYLE,
+    "font.size": 12,
+    "axes.labelsize": 14,
+    "axes.titlesize": 15,
+    "xtick.labelsize": 12,
+    "ytick.labelsize": 12,
+    "legend.fontsize": 12,
+    "axes.labelpad": 7,
+    "axes.linewidth": 0.9,
+    "lines.linewidth": 1.8,
+}
 _SOLUTION_STYLE = {
     **_STYLE,
     "font.size": 12,
@@ -66,12 +78,14 @@ def plot_convergence(
     include_merit: bool | None = None,
     merit_label: str | None = None,
     figsize: tuple[float, float] | None = None,
+    log_x: bool = False,
 ) -> Figure:
     """Return a figure of errors versus iteration and optimizer time.
 
     history contains equal-length 1D arrays: iteration, optimizer_time,
     state_error, control_error, and optionally validation_merit.
     Set include_merit=False to omit the residual panel.
+    Set log_x=True for symmetric-log horizontal axes, including zero.
     """
 
     show_merit = "validation_merit" in history if include_merit is None else include_merit
@@ -81,12 +95,15 @@ def plot_convergence(
 
     values = _history_arrays(history, keys)
     n_panels = 3 if show_merit else 2
-    size = figsize or ((13.5, 3.2) if show_merit else (9.0, 3.2))
+    size = figsize or ((14.5, 3.4) if show_merit else (9.7, 3.4))
 
-    with plt.rc_context(_STYLE):
+    with plt.rc_context(_CONVERGENCE_STYLE):
         fig, axes = plt.subplots(1, n_panels, figsize=size, layout="constrained")
+        fig.get_layout_engine().set(w_pad=0.14, h_pad=0.10, wspace=0.15)
+
         for ax in axes:
-            ax.set_box_aspect(0.65)
+            ax.set_box_aspect(0.62)
+            ax.tick_params(axis="both", which="major", pad=5)
 
         error_axes = axes[1:] if show_merit else axes
         error_axes[1].sharey(error_axes[0])
@@ -103,7 +120,7 @@ def plot_convergence(
                     y[valid],
                     color=color,
                     marker=marker,
-                    markersize=2.8,
+                    markersize=3.5,
                     markevery=max(1, int(valid.sum()) // 9),
                     label=label,
                 )
@@ -128,8 +145,14 @@ def plot_convergence(
             ax.set_xlim(left=0)
             ax.xaxis.set_major_locator(ticker.MaxNLocator(nbins=5, integer=True))
 
+        if log_x:
+            # Resolve early convergence while retaining the initial iterate.
+            for ax in axes:
+                ax.set_xscale("symlog", linthresh=1)
+                ax.set_xlim(left=0)
+
         if title:
-            fig.suptitle(title, fontsize=11)
+            fig.suptitle(title, fontsize=15)
 
     return fig
 
