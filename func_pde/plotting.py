@@ -98,7 +98,7 @@ def plot_convergence(
 
             _logarithmic_y(ax, values["state_error"], values["control_error"])
             ax.set_xlabel(x_label)
-            ax.set_ylabel("Relative RMS error")
+            ax.set_ylabel(r"Relative $L^2$ error")
             ax.set_xlim(left=0)
             ax.legend(loc="best", frameon=True, framealpha=0.9, edgecolor="0.88")
 
@@ -324,7 +324,7 @@ def save_result(result, output_dir):
 
     figures = {
         "convergence": plot_convergence(
-            result.history, title=_figure_title(result), merit_label="Unweighted validation merit"
+            result.history, title=_figure_title(result)
         ),
         "solution": plot_solution(result.fields, title=_figure_title(result, solution=True)),
     }
