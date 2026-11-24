@@ -25,6 +25,15 @@ _STYLE = {
     "ps.fonttype": 42,
     "savefig.facecolor": "white",
 }
+_SOLUTION_STYLE = {
+    **_STYLE,
+    "font.size": 12,
+    "axes.labelsize": 12,
+    "axes.titlesize": 15,
+    "xtick.labelsize": 10,
+    "ytick.labelsize": 10,
+}
+
 _CURVES = (("state_error", "State", "#0072B2", "o"), ("control_error", "Control", "#D55E00", "s"))
 
 
@@ -45,7 +54,7 @@ def _logarithmic_y(ax, *values):
         ax.set_yscale("log", nonpositive="mask")
 
     ax.grid(True, which="major", color="0.85", linewidth=0.5)
-    ax.grid(True, which="minor", axis="y", color="0.92", linewidth=0.35)
+    ax.grid(False, which="minor")
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
 
@@ -72,10 +81,13 @@ def plot_convergence(
 
     values = _history_arrays(history, keys)
     n_panels = 3 if show_merit else 2
-    size = figsize or ((9.8, 3.1) if show_merit else (7.0, 3.1))
+    size = figsize or ((13.5, 3.2) if show_merit else (9.0, 3.2))
 
     with plt.rc_context(_STYLE):
         fig, axes = plt.subplots(1, n_panels, figsize=size, layout="constrained")
+        for ax in axes:
+            ax.set_box_aspect(0.65)
+
         error_axes = axes[1:] if show_merit else axes
         error_axes[1].sharey(error_axes[0])
 
@@ -91,7 +103,7 @@ def plot_convergence(
                     y[valid],
                     color=color,
                     marker=marker,
-                    markersize=3.2,
+                    markersize=2.8,
                     markevery=max(1, int(valid.sum()) // 9),
                     label=label,
                 )
@@ -109,7 +121,7 @@ def plot_convergence(
             ax = axes[0]
             x, y = values["iteration"], values["validation_merit"]
             valid = np.isfinite(x) & np.isfinite(y) & (x >= 0) & (y >= 0)
-            ax.plot(x[valid], y[valid], color="0.15", marker=".", markersize=3)
+            ax.plot(x[valid], y[valid], color="0.15")
             _logarithmic_y(ax, y)
             ax.set_xlabel("Iteration")
             ax.set_ylabel(merit_label or "Validation merit")
@@ -166,7 +178,7 @@ def _surface(ax, x, y, z, *, title, norm, elev, azim):
         x,
         y,
         np.ma.masked_invalid(z),
-        cmap="RdYlBu_r",
+        cmap="RdYlBu",
         norm=norm,
         rcount=z.shape[0],
         ccount=z.shape[1],
@@ -177,17 +189,17 @@ def _surface(ax, x, y, z, *, title, norm, elev, azim):
     )
 
     ax.set_title(title, pad=7)
-    ax.set_xlabel(r"$x_1$", labelpad=0)
-    ax.set_ylabel(r"$x_2$", labelpad=0)
+    ax.set_xlabel(r"$x_1$", labelpad=3)
+    ax.set_ylabel(r"$x_2$", labelpad=3)
     ax.set_zlim(norm.vmin, norm.vmax)
-    ax.set_box_aspect((1, 1, 0.72))
+    ax.set_box_aspect((1, 1, 0.85))
     ax.view_init(elev=elev, azim=azim)
 
     for axis in (ax.xaxis, ax.yaxis):
-        axis.set_major_locator(ticker.MaxNLocator(nbins=3))
-    ax.zaxis.set_major_locator(ticker.MaxNLocator(nbins=3))
+        axis.set_major_locator(ticker.MaxNLocator(nbins=5))
+    ax.zaxis.set_major_locator(ticker.MaxNLocator(nbins=4))
     ax.zaxis.set_major_formatter(_scientific_formatter())
-    ax.tick_params(pad=0, labelsize=7)
+    ax.tick_params(pad=1, labelsize=10)
 
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
         axis.pane.set_facecolor((0.97, 0.97, 0.97, 1.0))
@@ -212,9 +224,9 @@ def plot_solution(
 
     rows = [(quantity, _field_arrays(fields, quantity)) for quantity in ("state", "control")]
 
-    with plt.rc_context(_STYLE):
-        fig = plt.figure(figsize=figsize or (10.4, 6.4), layout="constrained")
-        grid = fig.add_gridspec(2, 3, width_ratios=(1, 1, 0.92))
+    with plt.rc_context(_SOLUTION_STYLE):
+        fig = plt.figure(figsize=figsize or (15.6, 8.2), layout="constrained")
+        grid = fig.add_gridspec(2, 3)
 
         for row, (quantity, arrays) in enumerate(rows):
             x, y, prediction, reference, error = arrays
@@ -233,17 +245,17 @@ def plot_solution(
                     ax, x, y, z, title=f"{heading} {quantity}", norm=norm, elev=elev, azim=azim
                 )
 
-            shared_bar = fig.colorbar(
-                surface,
-                ax=[pred_ax, ref_ax],
-                shrink=0.65,
-                aspect=22,
-                pad=0.025,
-                format=_scientific_formatter(),
-            )
-            shared_bar.ax.tick_params(labelsize=7)
-            shared_bar.locator = ticker.MaxNLocator(nbins=5)
-            shared_bar.update_ticks()
+                bar = fig.colorbar(
+                    surface,
+                    ax=ax,
+                    shrink=0.55,
+                    aspect=12,
+                    pad=0.055,
+                    format=_scientific_formatter(),
+                )
+                bar.ax.tick_params(labelsize=10)
+                bar.locator = ticker.MaxNLocator(nbins=5)
+                bar.update_ticks()
 
             # pointwise absolute error
             error = np.ma.masked_invalid(np.abs(error))
@@ -251,25 +263,32 @@ def plot_solution(
             vmax = vmax if vmax > 0 else np.finfo(float).eps
 
             contour = error_ax.contourf(
-                x, y, error, levels=np.linspace(0.0, vmax, 65), cmap="viridis", vmin=0.0, vmax=vmax
+                x,
+                y,
+                error,
+                levels=np.linspace(0.0, vmax, 81),
+                cmap="viridis",
+                vmin=0.0,
+                vmax=vmax,
             )
-            error_ax.set_title(f"Absolute {quantity} error", pad=7)
+            symbol = "y" if quantity == "state" else "u"
+            error_ax.set_title(rf"Pointwise error $|{symbol}-{symbol}_{{\rm ref}}|$", pad=7)
             error_ax.set_xlabel(r"$x_1$")
             error_ax.set_ylabel(r"$x_2$")
             error_ax.set_aspect("equal", adjustable="box")
-            error_ax.xaxis.set_major_locator(ticker.MaxNLocator(nbins=4))
-            error_ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=4))
+            error_ax.xaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
+            error_ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=5))
 
             bar = fig.colorbar(
                 contour,
                 ax=error_ax,
                 shrink=0.85,
-                aspect=22,
-                pad=0.035,
+                aspect=18,
+                pad=0.06,
                 format=_scientific_formatter(),
             )
-            bar.ax.tick_params(labelsize=7)
-            bar.locator = ticker.MaxNLocator(nbins=5)
+            bar.ax.tick_params(labelsize=10)
+            bar.locator = ticker.MaxNLocator(nbins=8)
             bar.update_ticks()
 
         if title:
