@@ -7,7 +7,7 @@ The proposed methods enable fast and accurate solutions of elliptic optimal cont
 
 ## Numerical results
 
-Selected convergence results are shown below. Curves are medians over 10 random seeds and the shaded bands are interquartile ranges; a seed fixes the collocation points, the evaluation points and the network initialisation.
+Selected convergence results from the numerical examples in the paper are shown below. The curves represent medians over 10 random seeds, with shaded bands indicating interquartile ranges. Each seed determines the collocation points, evaluation points, and network initialisation.
 
 ### Example 1 — Control-constrained problem in two and five dimensions
 
