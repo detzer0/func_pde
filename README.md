@@ -75,7 +75,7 @@ Training progress is printed with `--verbose`. Convergence figures, state and co
 
 ### Option 2 — Google Colab
 
-Select a notebook, choose a GPU under **Runtime → Change runtime type**, and run the cells in order. The setup cell clones the repository and imports the required libraries directly from the Colab environment. The notebooks display the figures without saving files.
+Select a notebook, choose a GPU under **Runtime → Change runtime type**, and run the cells in order. The setup cell clones the repository and imports the required libraries directly from the Colab environment.
 
 | Example | Notebook |
 | --- | --- |
