@@ -16,7 +16,7 @@ Selected convergence results from the numerical examples in the paper are shown 
   <img src="figures/Example_1_convergence_d5_alpha0p25.png" alt="Example 1: convergence in five dimensions" width="48%">
 </p>
 
-**Left:** Control-constrained problem with $d=2$ and $\alpha=1$ (Example 1).  
+**Left:** Control-constrained problem with dimension $d=2$ and cost parameter $\alpha=1$ (Example 1).  
 **Right:** Control-constrained problem with $d=5$ and $\alpha=0.25$ (Example 1).
 
 ### Examples 2 and 4 — Control-constrained and semilinear elliptic problems
