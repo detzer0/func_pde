@@ -18,8 +18,7 @@ Control bound `u <= 0`. References are available for
 ## Example 3
 
 `example_3/solutions_gamma1e+08.npz` contains the state-constraint reference for
-`alpha=0.1`, `y_b=0.01`, and `gamma=1e8`. These parameters identify the supplied
-benchmark; they are not stored as metadata inside the NPZ.
+`alpha=0.1`, `y_b=0.01`, and `gamma=1e8`. 
 
 | Key | Shape | Contents |
 | --- | --- | --- |
