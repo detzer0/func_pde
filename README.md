@@ -74,14 +74,17 @@ Training progress is printed with `--verbose`. Convergence figures, state and co
 
 ### Option 2 — Google Colab
 
-Select a notebook, choose a GPU under **Runtime → Change runtime type**, and run the cells in order. The setup cell clones the repository and imports the required libraries directly from the Colab environment.
+Open one of the notebooks below, select a GPU under
+**Runtime → Change runtime type**, and run the cells in order.
+The setup cell clones the repository and imports the required
+libraries directly from the Colab environment.
 
-| Example | Notebook |
-| --- | --- |
-| 1 — Manufactured control-constrained problem ($d=2,5$) | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_1_manufactured.ipynb) |
-| 2 — Control-constrained elliptic problem | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_2_control_constraints.ipynb) |
-| 3 — State-constrained elliptic problem | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_3_state_constraints.ipynb) |
-| 4 — Five-dimensional semilinear elliptic problem | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_4_semilinear.ipynb) |
+| Example | GitHub | Google Colab |
+| --- | --- | --- |
+| 1 — Manufactured control-constrained problem ($d=2,5$) | [Notebook](notebooks/example_1_manufactured.ipynb) | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_1_manufactured.ipynb) |
+| 2 — Control-constrained elliptic problem | [Notebook](notebooks/example_2_control_constraints.ipynb) | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_2_control_constraints.ipynb) |
+| 3 — State-constrained elliptic problem | [Notebook](notebooks/example_3_state_constraints.ipynb) | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_3_state_constraints.ipynb) |
+| 4 — Five-dimensional semilinear elliptic problem | [Notebook](notebooks/example_4_semilinear.ipynb) | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_4_semilinear.ipynb) |
 
 ## Numerical methods and code notation
 
