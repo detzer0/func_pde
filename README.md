@@ -23,7 +23,7 @@ Selected convergence results from the paper are shown below. The figures illustr
   <img src="figures/Example_2_convergence_alpha1e-02.png" alt="Example 2: convergence for the control-constrained benchmark" width="70%">
 </p>
 
-### Example 4 — Semilinear elliptic problem with SPRING
+### Example 4 — Semilinear elliptic problem with SPRING for different batch sizes $b_{\Omega}$
 
 <p align="center">
   <img src="figures/Example_4_convergence_d5_alpha1e-02.png" alt="Example 4: SPRING convergence for three batch sizes" width="70%">
