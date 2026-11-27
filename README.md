@@ -28,7 +28,7 @@ Selected convergence results from the numerical examples in the paper are shown 
 
 ## Execution
 
-All four examples can be run locally or on Google Colab GPUs. Both use the paper's settings and seed `0` by default. The experiments use double precision (float64).
+All four examples can be run locally or on Google Colab GPUs using the numerical settings described in the paper. All computations are performed in double precision (float64).
 
 ### Option 1 — Local execution
 
