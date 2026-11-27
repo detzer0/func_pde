@@ -31,7 +31,7 @@ Selected convergence results from the paper are shown below. The figures illustr
 
 ## Execution
 
-All four examples can be run locally or on Google Colab GPUs. Both use the same numerical implementation, with the paper's settings and seed `0` by default. The experiments use double precision (float64).
+All four examples can be run locally or on Google Colab GPUs. Both use the paper's settings and seed `0` by default. The experiments use double precision (float64).
 
 ### Option 1 — Local execution
 
@@ -50,7 +50,7 @@ python -m pip install -e ".[cuda12]"
 # Alternatively, for CUDA 13: python -m pip install -e ".[cuda13]"
 ```
 
-See the [JAX installation guide](https://docs.jax.dev/en/latest/installation.html) for driver requirements. Native Windows execution uses the CPU. GPU execution is recommended for the paper configurations.
+See the [JAX installation guide](https://docs.jax.dev/en/latest/installation.html) for driver requirements. GPU execution is recommended for the paper configurations.
 
 Run the following commands from the repository root:
 
