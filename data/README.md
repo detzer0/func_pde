@@ -38,5 +38,3 @@ e_f = \frac{\left(\sum_i |f(x_i)-f_{\mathrm{ref},i}|^2\right)^{1/2}}
 {\left(\sum_i |f_{\mathrm{ref},i}|^2\right)^{1/2}},\qquad f\in\{y,u\}.
 $$
 
-This is an unweighted nodal RMS ratio. Pointwise absolute errors are formed
-at the same coordinates before linear interpolation for the figures.
