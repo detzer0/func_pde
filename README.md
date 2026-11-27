@@ -95,6 +95,6 @@ The state $y_\theta$ and adjoint $p_\psi$ are parametrized by neural networks. F
 | Gauss–Newton | [`train.py`](func_pde/train.py): damped Gauss–Newton step for the least-squares formulation of the optimality system. |
 | Newton–Schur | [`train_schur.py`](func_pde/train_schur.py): Schur-complement solve for the adjoint increment, followed by least-squares recovery of the state increment. |
 | Reduced Newton | [`train_state.py`](func_pde/train_state.py): reduced formulation for state constraints with Moreau–Yosida continuation. The control is recovered as $u=-\Delta y_\theta$. |
-| SPRING | [`train_spring.py`](func_pde/train_spring.py): batched residual-space Gauss–Newton method with momentum and a norm-bounded update. |
+| SPRING | [`train_spring.py`](func_pde/train_spring.py): batched residual-space Gauss–Newton method with momentum. |
 
 The matrix notation in the code follows the paper. The main quantities are assembled in [linearization.py](func_pde/linearization.py) and the corresponding training routines.
