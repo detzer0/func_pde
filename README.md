@@ -7,7 +7,7 @@ The proposed methods enable fast and accurate solutions of elliptic optimal cont
 
 ## Numerical results
 
-Selected convergence results from the paper are shown below. The figures illustrate the accuracy and computational efficiency of the proposed methods. The executable examples use one seed per run rather than reproducing the full ablation studies.
+Selected convergence results are shown below. Curves are medians over 10 random seeds and the shaded bands are interquartile ranges; a seed fixes the collocation points, the evaluation points and the network initialisation.
 
 ### Example 1 — Control-constrained problem in two and five dimensions
 
