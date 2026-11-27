@@ -86,7 +86,7 @@ libraries directly from the Colab environment.
 | 3 — State-constrained elliptic problem | [Notebook](notebooks/example_3_state_constraints.ipynb) | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_3_state_constraints.ipynb) |
 | 4 — Five-dimensional semilinear elliptic problem | [Notebook](notebooks/example_4_semilinear.ipynb) | [Open in Colab](https://colab.research.google.com/github/detzer0/func_pde/blob/main/notebooks/example_4_semilinear.ipynb) |
 
-## Numerical methods and code notation
+## Numerical methods
 
 The state $y_\theta$ and adjoint $p_\psi$ are parametrized by neural networks. For the KKT-based methods, the control is recovered through $u_\psi=P_{U_{\mathrm{ad}}}(p_\psi/\alpha)$. The parameter vector is $\xi=(\theta,\psi)$, and updates follow the additive convention $\xi_{k+1}=\xi_k+\eta_k\delta\xi_k$.
 
