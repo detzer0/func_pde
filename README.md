@@ -4,6 +4,10 @@ This repository contains JAX implementations of Newton and Gauss–Newton method
 
 The proposed methods enable fast and accurate solutions of elliptic optimal control problems with control and state constraints, including high-dimensional and semilinear problems. The numerical results demonstrate substantial improvements in accuracy and computational efficiency over conventional first-order optimization methods.
 
+<p align="center">
+  <img src="figures/01_optimize_project.png" alt="Optimize-and-project methodology for neural PDE-constrained optimization" width="100%">
+</p>
+
 
 ## Numerical results
 
