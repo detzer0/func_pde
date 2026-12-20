@@ -15,6 +15,7 @@ import numpy as np
 from jax.flatten_util import ravel_pytree
 
 from .evaluation import build_solution_fields
+from .progress import Progress, emit
 from .results import RunResult
 
 
@@ -455,11 +456,17 @@ def run(cfg: StateConfig, *, data_root=None, n_plot: int = 160, verbose: bool = 
     gamma = cfg.gamma_start
 
     # compile before timing the iteration
+    if verbose:
+        emit("Newton: compiling the step, diagnostics and error kernels (this may take a while) ...")
+
     setup_start = time.perf_counter()
     step_exec = kernels.step.lower(theta, B, jnp.asarray(gamma), pb, mb).compile()
     diagnostics_exec = kernels.diagnostics.lower(theta, B, jnp.asarray(gamma), pb, mb).compile()
     errors_exec = kernels.reference_errors.lower(theta, B, ref_batches, ry, ru).compile()
     setup_seconds = time.perf_counter() - setup_start
+
+    if verbose:
+        emit(f"Newton: compiled in {setup_seconds:.1f}s on {jax.devices()[0]}")
 
     history = {
         name: []
@@ -516,6 +523,8 @@ def run(cfg: StateConfig, *, data_root=None, n_plot: int = 160, verbose: bool = 
     schedule = _log_schedule(cfg)
     evaluate(0)
 
+    progress = Progress(cfg.max_iters, label="Newton", enabled=verbose)
+
     for k in range(1, cfg.max_iters + 1):
         # penalty continuation and Newton update
         gamma = gamma_at_update(k, cfg)
@@ -533,6 +542,7 @@ def run(cfg: StateConfig, *, data_root=None, n_plot: int = 160, verbose: bool = 
             raise FloatingPointError(f"State Newton step failed at update {k}, gamma={gamma:g}")
 
         theta, completed = next_theta, k
+        progress.advance()
         damping_used = float(info["damping_used"])
         retries = int(info["cholesky_retries"])
         retries_total += retries
@@ -547,12 +557,16 @@ def run(cfg: StateConfig, *, data_root=None, n_plot: int = 160, verbose: bool = 
             stats, active = evaluate(k)
 
         if check_now:
-            if verbose:
-                print(
-                    f"Newton {k:4d}/{cfg.max_iters}: gamma={gamma:.2e}, "
-                    f"state={history['state_error'][-1]:.3e}, "
-                    f"control={history['control_error'][-1]:.3e}"
-                )
+            progress.record(
+                k,
+                {
+                    "gamma": f"{gamma:.2e}",
+                    "state": float(history["state_error"][-1]),
+                    "control": float(history["control_error"][-1]),
+                    "violation": float(history["max_violation"][-1]),
+                    "optimizer": f"{elapsed:.2f}s",
+                },
+            )
 
             if cfg.early_stop:
                 # active-set and feasibility checks
@@ -571,6 +585,7 @@ def run(cfg: StateConfig, *, data_root=None, n_plot: int = 160, verbose: bool = 
                     status = "heuristic_stop"
                     break
 
+    progress.close()
     evaluate(completed)
 
     def predict(points_to_evaluate):

@@ -9,6 +9,7 @@ from jax.flatten_util import ravel_pytree
 
 from .evaluation import KKTEvaluator
 from .problems import Problem
+from .progress import Progress, emit
 from .results import RunResult
 
 
@@ -56,9 +57,18 @@ def run(cfg, method="gn", *, data_root=None, n_plot=160, cross_section=None, ver
     evaluation = KKTEvaluator(problem)
 
     # compile before timing; discard the trial update
+    if verbose:
+        emit(f"{label}: compiling the first step (this may take a while) ...")
+
     start = time.perf_counter()
     jax.block_until_ready(step(problem.params0, state0))
     compile_time = time.perf_counter() - start
+
+    if verbose:
+        emit(
+            f"{label}: compiled in {compile_time:.1f}s; "
+            f"{problem.n_params} parameters on {jax.devices()[0]}"
+        )
 
     params, state = problem.params0, state0
     schedule = set(log_schedule(cfg.iterations, cfg.n_log_points).tolist())
@@ -68,7 +78,7 @@ def run(cfg, method="gn", *, data_root=None, n_plot=160, cross_section=None, ver
     }
     elapsed = 0.0
 
-    def record(iteration):
+    def record(iteration, progress):
         ey, eu = evaluation.errors(params)
         merit = evaluation.merit(params)
 
@@ -78,22 +88,30 @@ def run(cfg, method="gn", *, data_root=None, n_plot=160, cross_section=None, ver
         for name, value in zip(history, (iteration, elapsed, ey, eu, merit)):
             history[name].append(value)
 
-        if verbose:
-            print(
-                f"{iteration:5d}  state {ey:.3e}  control {eu:.3e}  "
-                f"merit {merit:.3e}  optimizer {elapsed:.2f}s"
-            )
+        progress.record(
+            iteration,
+            {
+                "state": float(ey),
+                "control": float(eu),
+                "merit": float(merit),
+                "optimizer": f"{elapsed:.2f}s",
+            },
+        )
 
     # solver iterations
-    record(0)
-    for iteration in range(1, cfg.iterations + 1):
-        start = time.perf_counter()
-        params, state, _, _ = step(params, state)
-        jax.block_until_ready((params, state))
-        elapsed += time.perf_counter() - start
+    with Progress(cfg.iterations, label=label, enabled=verbose) as progress:
+        record(0, progress)
 
-        if iteration in schedule:
-            record(iteration)
+        for iteration in range(1, cfg.iterations + 1):
+            start = time.perf_counter()
+            params, state, _, _ = step(params, state)
+            jax.block_until_ready((params, state))
+            elapsed += time.perf_counter() - start
+
+            progress.advance()
+
+            if iteration in schedule:
+                record(iteration, progress)
 
     # solution fields and model state
     if cfg.dim > 2 and cross_section is None:
